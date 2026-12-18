@@ -59,15 +59,6 @@ final class WPOAU_Hub {
 	}
 
 	/**
-	 * Return the offer card for the current admin, or null when none should show.
-	 *
-	 * @return array|null
-	 */
-	public static function promo_link(): ?array {
-		return WPOAU_Promo::card();
-	}
-
-	/**
 	 * Render the shared admin overview.
 	 *
 	 * @return bool

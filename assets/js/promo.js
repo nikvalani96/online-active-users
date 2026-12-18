@@ -3,36 +3,16 @@
 
 	document.addEventListener( 'click', function ( event ) {
 		var button = event.target.closest( '.wpoau-campaign__copy-button' );
-		if ( ! button ) {
+		if ( ! button || ! navigator.clipboard ) {
 			return;
 		}
-		var coupon = button.dataset.coupon || '';
-		if ( ! coupon ) {
-			return;
-		}
-		var copied = navigator.clipboard ? navigator.clipboard.writeText( coupon ) : fallbackCopy( coupon );
-		Promise.resolve( copied ).then( function () {
-			button.textContent = button.dataset.copiedLabel || 'Copied!';
+		navigator.clipboard.writeText( button.dataset.coupon ).then( function () {
+			button.textContent = button.dataset.copiedLabel;
 			button.classList.add( 'is-copied' );
 			window.setTimeout( function () {
-				button.textContent = button.dataset.copyLabel || 'Copy';
+				button.textContent = button.dataset.copyLabel;
 				button.classList.remove( 'is-copied' );
-			}, 1800 );
-		} ).catch( function () {
-			button.textContent = coupon;
+			}, 1600 );
 		} );
 	} );
-
-	function fallbackCopy( value ) {
-		var input = document.createElement( 'textarea' );
-		input.value = value;
-		input.setAttribute( 'readonly', '' );
-		input.style.position = 'fixed';
-		input.style.opacity = '0';
-		document.body.appendChild( input );
-		input.select();
-		var copied = document.execCommand( 'copy' );
-		document.body.removeChild( input );
-		return copied ? Promise.resolve() : Promise.reject();
-	}
 }() );

@@ -1,6 +1,6 @@
 <?php
 /**
- * Public, background-only promotional campaign feed.
+ * Background promotional campaign feed.
  *
  * @package Online_Active_Users
  */
@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Fetches, validates and caches the global promotional campaign.
+ * Fetches and validates the global promotional campaign.
  */
 final class WPOAU_Offer_Feed {
 	const CACHE     = 'wpoau_offer_feed_cache';
@@ -16,31 +16,26 @@ final class WPOAU_Offer_Feed {
 	const HOOK      = 'wpoau_offer_feed_refresh';
 	const URL       = 'https://webizito.com/wp-json/wpoau-campaigns/v1/offers';
 	const MAX_BYTES = 65536;
-	const MAX_AGE   = 86400;
+	const MAX_AGE   = 300;
 
-	/** Register feed scheduling and refresh hooks. */
+	/** Register refresh hooks. */
 	public static function init(): void {
 		add_action( 'admin_init', array( __CLASS__, 'schedule' ), 10, 0 );
 		add_action( self::HOOK, array( __CLASS__, 'refresh' ) );
 		register_deactivation_hook( WPOAU_PLUGIN_FILE, array( __CLASS__, 'deactivate' ) );
 	}
 
-	/**
-	 * Schedule a single background refresh.
-	 *
-	 * @param int $delay Delay in seconds.
-	 */
+	/** Schedule a background refresh. */
 	public static function schedule( int $delay = 30 ): void {
 		if ( class_exists( 'WPOAU\Server\Offer_Campaigns' ) || wp_next_scheduled( self::HOOK ) ) {
 			return;
 		}
 		if ( ! wp_schedule_single_event( time() + $delay, self::HOOK ) ) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Throttled operational diagnostic.
-			error_log( 'WPOAU: Could not schedule promo campaign refresh.' );
+			error_log( 'WPOAU: Could not schedule promo campaign refresh.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 	}
 
-	/** Clear the background work during plugin deactivation. */
+	/** Clear pending refresh work. */
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( self::HOOK );
 		delete_option( self::LOCK );
@@ -53,7 +48,7 @@ final class WPOAU_Offer_Feed {
 	 * @return array|false
 	 */
 	public static function validate( $data ) {
-		if ( ! is_array( $data ) || ! in_array( $data['version'] ?? 0, array( 1, 2 ), true ) || ! is_bool( $data['enabled'] ?? null ) || ! is_array( $data['campaigns'] ?? null ) || count( $data['campaigns'] ) > 1 ) {
+		if ( ! is_array( $data ) || 2 !== ( $data['version'] ?? 0 ) || ! is_bool( $data['enabled'] ?? null ) || ! is_array( $data['campaigns'] ?? null ) || count( $data['campaigns'] ) > 1 ) {
 			return false;
 		}
 		if ( ! $data['enabled'] ) {
@@ -64,75 +59,32 @@ final class WPOAU_Offer_Feed {
 			) : false;
 		}
 		$campaign = $data['campaigns'][0] ?? null;
-		if ( ! is_array( $campaign ) ) {
-			return false;
-		}
-		$headline    = $campaign['headline'] ?? $campaign['heading'] ?? null;
-		$revision    = $campaign['revision'] ?? null;
-		$url         = $campaign['cta_url'] ?? $campaign['url'] ?? null;
-		$theme       = $campaign['theme'] ?? 'custom';
-		$starts      = $campaign['starts_at'] ?? $campaign['start'] ?? '';
-		$expires     = $campaign['expires_at'] ?? $campaign['end'] ?? '';
-		$timezone    = $campaign['timezone'] ?? 'UTC';
-		$description = $campaign['description'] ?? '';
-		$percent     = $campaign['discount_percent'] ?? 0;
-		$coupon      = $campaign['coupon_code'] ?? '';
-		$cta         = $campaign['cta_text'] ?? $campaign['button_text'] ?? 'Explore Pro';
-		$id          = $campaign['id'] ?? '';
+		$url      = is_array( $campaign ) ? ( $campaign['cta_url'] ?? '' ) : '';
 		if (
-			! is_string( $id ) || ! preg_match( '/^[a-z0-9_-]{1,60}$/D', $id )
-			|| ! is_string( $headline ) || '' === trim( $headline ) || strlen( $headline ) > 100 || sanitize_text_field( $headline ) !== $headline
-			|| ! is_string( $description ) || strlen( $description ) > 180 || sanitize_text_field( $description ) !== $description
-			|| ! is_string( $theme ) || ! in_array( $theme, array( 'black-friday', 'cyber-monday', 'christmas', 'new-year', 'custom' ), true )
-			|| ! is_int( $revision ) || $revision < 1 || $revision > 999999
-			|| ! is_int( $percent ) || $percent < 0 || $percent > 100
-			|| ! is_string( $coupon ) || ( '' !== $coupon && ! preg_match( '/^[A-Z0-9_-]{1,32}$/D', $coupon ) )
-			|| ! is_string( $cta ) || '' === trim( $cta ) || strlen( $cta ) > 40 || sanitize_text_field( $cta ) !== $cta
-			|| ! is_string( $starts ) || strlen( $starts ) > 16 || ! is_string( $expires ) || strlen( $expires ) > 16
-			|| ! is_string( $timezone ) || ! in_array( $timezone, timezone_identifiers_list(), true )
+			! is_array( $campaign )
+			|| ! is_string( $campaign['id'] ?? null ) || ! preg_match( '/^[a-z0-9_-]{1,60}$/D', $campaign['id'] )
+			|| ! is_int( $campaign['revision'] ?? null ) || $campaign['revision'] < 1 || $campaign['revision'] > 999999
+			|| ! is_string( $campaign['theme'] ?? null ) || ! in_array( $campaign['theme'], array( 'black-friday', 'cyber-monday', 'christmas', 'new-year', 'custom' ), true )
+			|| ! is_string( $campaign['headline'] ?? null ) || '' === trim( $campaign['headline'] ) || strlen( $campaign['headline'] ) > 100 || sanitize_text_field( $campaign['headline'] ) !== $campaign['headline']
+			|| ! is_string( $campaign['description'] ?? '' ) || strlen( $campaign['description'] ) > 180 || sanitize_text_field( $campaign['description'] ) !== $campaign['description']
+			|| ! is_int( $campaign['discount_percent'] ?? null ) || $campaign['discount_percent'] < 0 || $campaign['discount_percent'] > 100
+			|| ! is_string( $campaign['coupon_code'] ?? null ) || ( '' !== $campaign['coupon_code'] && ! preg_match( '/^[A-Z0-9_-]{1,32}$/D', $campaign['coupon_code'] ) )
+			|| ! is_string( $campaign['cta_text'] ?? null ) || '' === trim( $campaign['cta_text'] ) || strlen( $campaign['cta_text'] ) > 40 || sanitize_text_field( $campaign['cta_text'] ) !== $campaign['cta_text']
+			|| ! is_string( $campaign['starts_at'] ?? '' ) || strlen( $campaign['starts_at'] ) > 16
+			|| ! is_string( $campaign['expires_at'] ?? '' ) || strlen( $campaign['expires_at'] ) > 16
+			|| ! is_string( $campaign['timezone'] ?? '' ) || ! in_array( $campaign['timezone'], timezone_identifiers_list(), true )
 			|| ! is_string( $url ) || ! WPOAU_Promo::valid_url( $url )
-			|| ( $starts && ! self::valid_date( $starts, $timezone ) )
-			|| ( $expires && ! self::valid_date( $expires, $timezone ) )
 		) {
 			return false;
 		}
 		return array(
 			'version'   => 2,
 			'enabled'   => true,
-			'campaigns' => array(
-				array(
-					'id'               => $id,
-					'revision'         => $revision,
-					'enabled'          => true,
-					'theme'            => $theme,
-					'headline'         => $headline,
-					'description'      => $description,
-					'discount_percent' => $percent,
-					'coupon_code'      => $coupon,
-					'cta_text'         => $cta,
-					'cta_url'          => $url,
-					'starts_at'        => $starts,
-					'expires_at'       => $expires,
-					'timezone'         => $timezone,
-				),
-			),
+			'campaigns' => array( $campaign ),
 		);
 	}
 
-	/**
-	 * Validate a scheduled campaign date.
-	 *
-	 * @param string $value    Date in Y-m-d H:i format.
-	 * @param string $timezone IANA timezone identifier.
-	 * @return bool
-	 */
-	private static function valid_date( string $value, string $timezone ): bool {
-		$date   = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $value, new DateTimeZone( $timezone ) );
-		$errors = DateTimeImmutable::getLastErrors();
-		return $date && ( ! is_array( $errors ) || ( ! $errors['warning_count'] && ! $errors['error_count'] ) ) && $date->format( 'Y-m-d H:i' ) === $value;
-	}
-
-	/** Refresh the remote campaign cache in the background. */
+	/** Refresh the campaign cache. */
 	public static function refresh(): void {
 		if ( class_exists( 'WPOAU\Server\Offer_Campaigns' ) ) {
 			return;
@@ -145,7 +97,6 @@ final class WPOAU_Offer_Feed {
 			self::schedule( 300 );
 			return;
 		}
-		$success = false;
 		try {
 			$response = wp_safe_remote_get(
 				self::URL,
@@ -163,37 +114,30 @@ final class WPOAU_Offer_Feed {
 					'cookies'             => array(),
 				)
 			);
-			if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) && false !== stripos( (string) wp_remote_retrieve_header( $response, 'content-type' ), 'application/json' ) ) {
-				$body    = wp_remote_retrieve_body( $response );
-				$payload = strlen( $body ) <= self::MAX_BYTES ? self::validate( json_decode( $body, true ) ) : false;
-				if ( false !== $payload ) {
-					$cache   = array(
-						'fetched' => time(),
-						'payload' => $payload,
-					);
-					$success = update_option( self::CACHE, $cache, false ) || get_option( self::CACHE ) === $cache;
-				}
+			$success = ! is_wp_error( $response )
+				&& 200 === (int) wp_remote_retrieve_response_code( $response )
+				&& false !== stripos( (string) wp_remote_retrieve_header( $response, 'content-type' ), 'application/json' );
+			$body = $success ? wp_remote_retrieve_body( $response ) : '';
+			$payload = strlen( $body ) <= self::MAX_BYTES ? self::validate( json_decode( $body, true ) ) : false;
+			if ( false !== $payload ) {
+				update_option( self::CACHE, array( 'fetched' => time(), 'payload' => $payload ), false );
 			}
 		} finally {
 			delete_option( self::LOCK );
-			self::schedule( $success ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
+			self::schedule( self::MAX_AGE );
 		}
 	}
 
-	/**
-	 * Return the locally published or cached campaign feed.
-	 *
-	 * @return array|null
-	 */
+	/** Return the validated current campaign. */
 	public static function current(): ?array {
+		$payload = null;
 		if ( class_exists( 'WPOAU\Server\Offer_Campaigns' ) ) {
 			$payload = \WPOAU\Server\Offer_Campaigns::feed_for_client();
 		} else {
 			$cache = get_option( self::CACHE, array() );
-			if ( ! is_array( $cache ) || ! is_int( $cache['fetched'] ?? null ) || $cache['fetched'] < time() - self::MAX_AGE ) {
-				return null;
+			if ( is_array( $cache ) && is_int( $cache['fetched'] ?? null ) && $cache['fetched'] >= time() - self::MAX_AGE ) {
+				$payload = $cache['payload'] ?? null;
 			}
-			$payload = $cache['payload'] ?? null;
 		}
 		$validated = self::validate( $payload );
 		return false === $validated ? null : $validated;

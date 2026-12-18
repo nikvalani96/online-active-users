@@ -29,6 +29,5 @@ delete_transient( 'wpoau_updates_cache_error_logged' );
 delete_transient( 'wpoau_updates_schedule_error_logged' );
 wp_clear_scheduled_hook( 'wpoau_updates_refresh' );
 wp_clear_scheduled_hook( 'wpoau_offer_feed_refresh' );
-delete_option( 'wpoau_offer_feed_consent' );
 delete_option( 'wpoau_offer_feed_cache' );
 delete_option( 'wpoau_offer_feed_lock' );

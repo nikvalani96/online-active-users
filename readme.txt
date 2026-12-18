@@ -3,7 +3,7 @@ Contributors: valani9099, alkesh7
 Tags: online users, active users, user tracking, user status, user activity
 Requires at least: 6.3
 Tested up to: 7.1.4
-Stable tag: 3.5.2
+Stable tag: 3.5.3
 Requires PHP: 8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -13,7 +13,7 @@ Plugin URI: https://wordpress.org/plugins/online-active-users/
 Author: Webizito
 Author URI: https://webizito.com/
 Text Domain: online-active-users
-Version: 3.5.2
+Version: 3.5.3
 
 Monitor online users, track active users, display user status and review user activity with WooCommerce customer chat.
 
@@ -321,6 +321,9 @@ Visit the [WP Online Active Users documentation](https://webizito.com/docs/) for
 * Add Pro support-chat self-service for WooCommerce order history, order details and recently viewed pages or products, with explicit administrator controls and privacy-safe data cards.
 * Updating immediately is recommended.
 
+= 3.5.3 =
+* Maintenance release: version and package metadata alignment with the Pro 1.1.3 update. No settings or data are changed. Wordpress latest Version supported. 
+
 == Upgrade Notice ==
 
 = 1.0 =
@@ -441,5 +444,8 @@ Visit the [WP Online Active Users documentation](https://webizito.com/docs/) for
 * Add the responsive activity overview, WooCommerce order and browsing-history chat self-service, and privacy-focused admin controls. Upgrade recommended.
 * Improve the dashboard overview, add a developer-configured Pro offer link, and keep the updates section visible. The discount remains disabled until verified.
 * Updating immediately is recommended.
+
+= 3.5.3 =
+* Maintenance release. No settings or data are changed. Wordpress latest Version supported
 
 

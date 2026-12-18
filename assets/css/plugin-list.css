@@ -18,34 +18,38 @@
 	background: #c71048;
 	color: #fff;
 }
-.plugins-php .row-actions a.wpoau-plugin-offer {
+.plugins-php .plugin-version-author-uri + .wpoau-plugin-offer,
+.plugins-php .plugin-update-tr .wpoau-plugin-offer {
+	margin-left: 4px;
+}
+.plugins-php .wpoau-plugin-offer {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: 6px;
+	min-height: 20px;
 	margin: 0;
-	padding: 2px 9px;
-	border: 1px solid #d9950e;
-	border-radius: 999px;
-	background: #fff0b8;
-	color: #694000;
+	padding: 0 7px;
+	border: 1px solid #d63638;
+	border-radius: 3px;
+	background: #fff;
+	color: #b32d2e;
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 18px;
 	text-decoration: none;
 	white-space: nowrap;
 }
-.plugins-php .row-actions a.wpoau-plugin-offer:hover {
-	border-color: #b77805;
-	background: #ffe48a;
-	color: #4f3000;
+.plugins-php .wpoau-plugin-offer:hover {
+	border-color: #8a2424;
+	background: #fff4f4;
+	color: #8a2424;
 }
 .plugins-php .row-actions a.wpoau-plugin-upgrade:focus-visible,
-.plugins-php .row-actions a.wpoau-plugin-offer:focus-visible {
+.plugins-php .wpoau-plugin-offer:focus-visible {
 	outline: 2px solid #6941c6;
 	outline-offset: 2px;
 }
-.plugins-php .row-actions span > a.wpoau-plugin-upgrade,
-.plugins-php .row-actions span > a.wpoau-plugin-offer {
+.plugins-php .row-actions span > a.wpoau-plugin-upgrade {
 	vertical-align: middle;
 }
 .plugins-php .row-actions span.wpoau-plugin-cta-group {

@@ -6,7 +6,7 @@
  * Plugin URI: https://wordpress.org/plugins/online-active-users/
  * Description: Monitor and display real-time online users and last seen status on your WordPress site with Online Active Users plugin.
  * Tags: online users, active users, user tracking, user status, user activity
- * Version: 3.5.2
+ * Version: 3.5.3
  * Requires at least: 6.3
  * Requires PHP: 8.0
  * Author: Webizito
@@ -30,7 +30,7 @@ if ( ! defined( 'WPOAU_PLUGIN_FILE' ) ) {
 	define( 'WPOAU_PLUGIN_FILE', __FILE__ );
 }
 if ( ! defined( 'WPOAU_VERSION' ) ) {
-	define( 'WPOAU_VERSION', '3.5.2' );
+	define( 'WPOAU_VERSION', '3.5.3' );
 }
 
 // class-wpoau-active-users.php replaces the old inc/webi-functions.php (removed): both defined the
@@ -38,8 +38,8 @@ if ( ! defined( 'WPOAU_VERSION' ) ) {
 require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-active-users.php';
 require_once WPOAU_PLUGIN_DIR . '/class-webi-custom-widget.php';
 require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-hub.php';
-require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-offer-feed.php';
 require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-promo.php';
+require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-offer-feed.php';
 require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-addons.php';
 require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-privacy.php';
 require_once WPOAU_PLUGIN_DIR . '/inc/class-wpoau-geolocation.php';
@@ -217,6 +217,10 @@ if ( ! class_exists( 'Webi_Active_User' ) ) {
 				// You can still use `array_unshift()` to add links at the beginning.
 				$links_array[] = '<a href="' . esc_url( WPOAU_Hub::docs_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Docs', 'online-active-users' ) . '</a>';
 				$links_array[] = '<strong><a href="' . esc_url( 'https://wordpress.org/support/plugin/online-active-users/reviews/?rate=5#new-post' ) . '" target="_blank">' . esc_html__( 'Rate our plugin', 'online-active-users' ) . '  <span style="color:#ffb900;font-size: 18px;position:relative;top:0.1em;">★★★★★</span></a></strong>';
+				$offer = WPOAU_Promo::plugin_offer();
+				if ( $offer ) {
+					$links_array[] = '<a class="wpoau-plugin-offer" href="' . esc_url( $offer['url'] ) . '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✦</span> ' . esc_html( $offer['label'] ) . '</a>';
+				}
 			}
 			return $links_array;
 		}
@@ -233,13 +237,9 @@ if ( ! class_exists( 'Webi_Active_User' ) ) {
 			$links[] = '<a href="' . esc_url( WPOAU_Hub::docs_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Docs', 'online-active-users' ) . '</a>';
 			$links[] = '<a href="' . esc_url( 'https://wordpress.org/support/plugin/online-active-users/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Support', 'online-active-users' ) . '</a>';
 
-			$upgrade = WPOAU_Promo::plugin_offer();
-			$cta_links = array();
 			if ( ! WPOAU_Addons::pro_loaded() ) {
-				$cta_links[] = '<a class="wpoau-plugin-upgrade" href="' . esc_url( WPOAU_Hub::buy_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Upgrade to Pro', 'online-active-users' ) . '</a>';
+				$links[] = '<a class="wpoau-plugin-upgrade" href="' . esc_url( WPOAU_Hub::buy_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Upgrade to Pro', 'online-active-users' ) . '</a>';
 			}
-			$cta_links[] = '<a class="wpoau-plugin-offer" href="' . esc_url( $upgrade['url'] ) . '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✦</span> ' . esc_html( $upgrade['label'] ) . '</a>';
-			$links[] = '<span class="wpoau-plugin-cta-group">' . implode( '', $cta_links ) . '</span>';
 			return $links;
 		}
 
