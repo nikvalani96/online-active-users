@@ -25,7 +25,11 @@ final class WPOAU_Offer_Feed {
 		register_deactivation_hook( WPOAU_PLUGIN_FILE, array( __CLASS__, 'deactivate' ) );
 	}
 
-	/** Schedule a background refresh. */
+	/**
+	 * Schedule a background refresh.
+	 *
+	 * @param int $delay Seconds before the refresh runs.
+	 */
 	public static function schedule( int $delay = 30 ): void {
 		if ( class_exists( 'WPOAU\Server\Offer_Campaigns' ) || wp_next_scheduled( self::HOOK ) ) {
 			return;
@@ -114,13 +118,20 @@ final class WPOAU_Offer_Feed {
 					'cookies'             => array(),
 				)
 			);
-			$success = ! is_wp_error( $response )
+			$success  = ! is_wp_error( $response )
 				&& 200 === (int) wp_remote_retrieve_response_code( $response )
 				&& false !== stripos( (string) wp_remote_retrieve_header( $response, 'content-type' ), 'application/json' );
-			$body = $success ? wp_remote_retrieve_body( $response ) : '';
-			$payload = strlen( $body ) <= self::MAX_BYTES ? self::validate( json_decode( $body, true ) ) : false;
+			$body     = $success ? wp_remote_retrieve_body( $response ) : '';
+			$payload  = strlen( $body ) <= self::MAX_BYTES ? self::validate( json_decode( $body, true ) ) : false;
 			if ( false !== $payload ) {
-				update_option( self::CACHE, array( 'fetched' => time(), 'payload' => $payload ), false );
+				update_option(
+					self::CACHE,
+					array(
+						'fetched' => time(),
+						'payload' => $payload,
+					),
+					false
+				);
 			}
 		} finally {
 			delete_option( self::LOCK );

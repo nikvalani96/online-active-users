@@ -42,7 +42,11 @@ final class WPOAU_Promo {
 			&& ! isset( $parts['port'] );
 	}
 
-	/** Build a dismissal key unique to the campaign revision. */
+	/**
+	 * Build a dismissal key unique to the campaign revision.
+	 *
+	 * @param array $campaign Campaign data.
+	 */
 	public static function key( array $campaign ): string {
 		return sanitize_key( $campaign['id'] ?? 'global-seasonal' ) . '@' . max( 1, (int) ( $campaign['revision'] ?? 1 ) );
 	}
@@ -50,11 +54,11 @@ final class WPOAU_Promo {
 	/**
 	 * Determine whether a campaign is in its schedule.
 	 *
-	 * @param array $campaign Campaign data.
+	 * @param array                  $campaign Campaign data.
 	 * @param DateTimeImmutable|null $now Test clock.
 	 */
 	public static function active( array $campaign, ?DateTimeImmutable $now = null ): bool {
-		$now      = $now ?: new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
+		$now      = $now ?? new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
 		$timezone = $campaign['timezone'] ?? 'UTC';
 		foreach ( array( 'starts_at', 'expires_at' ) as $field ) {
 			$value = $campaign[ $field ] ?? '';
@@ -80,7 +84,7 @@ final class WPOAU_Promo {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return null;
 		}
-		$feed = WPOAU_Offer_Feed::current();
+		$feed     = WPOAU_Offer_Feed::current();
 		$campaign = is_array( $feed ) && ! empty( $feed['enabled'] ) ? ( $feed['campaigns'][0] ?? null ) : null;
 		if ( ! is_array( $campaign ) || ! self::active( $campaign ) || in_array( self::key( $campaign ), self::dismissed(), true ) ) {
 			return null;
@@ -105,7 +109,7 @@ final class WPOAU_Promo {
 			'christmas'    => __( 'Merry Christmas Deal', 'online-active-users' ),
 			'new-year'     => __( 'New Year Deal', 'online-active-users' ),
 		);
-		$url = $campaign['coupon_code'] ? add_query_arg( 'wpoau_coupon', $campaign['coupon_code'], $campaign['cta_url'] ) : $campaign['cta_url'];
+		$url    = $campaign['coupon_code'] ? add_query_arg( 'wpoau_coupon', $campaign['coupon_code'], $campaign['cta_url'] ) : $campaign['cta_url'];
 		return array(
 			'url'   => $url,
 			'label' => $labels[ $campaign['theme'] ] ?? trim( $campaign['cta_text'] ),
@@ -122,7 +126,8 @@ final class WPOAU_Promo {
 				update_user_meta( get_current_user_id(), self::META, array_slice( $keys, -50 ) );
 			}
 		}
-		wp_safe_redirect( wp_get_referer() ?: admin_url() );
+		$referer = wp_get_referer();
+		wp_safe_redirect( $referer ? $referer : admin_url() );
 		exit;
 	}
 
@@ -141,14 +146,17 @@ final class WPOAU_Promo {
 			'new-year'     => __( 'New year offer', 'online-active-users' ),
 			'custom'       => __( 'Limited-time offer', 'online-active-users' ),
 		);
-		$theme = $campaign['theme'];
+		$theme   = $campaign['theme'];
 		?>
 		<section class="wpoau-campaign wpoau-campaign--<?php echo esc_attr( $theme ); ?>">
 			<div class="wpoau-campaign__content">
 				<div class="wpoau-campaign__message">
 					<span class="wpoau-campaign__eyebrow"><?php echo esc_html( $labels[ $theme ] ?? $labels['custom'] ); ?></span>
 					<h2><?php echo esc_html( $campaign['headline'] ); ?></h2>
-					<?php if ( '' !== $campaign['description'] ) : ?><p><?php echo esc_html( $campaign['description'] ); ?></p><?php endif; ?>
+					<?php
+					if ( '' !== $campaign['description'] ) :
+						?>
+						<p><?php echo esc_html( $campaign['description'] ); ?></p><?php endif; ?>
 				</div>
 			</div>
 			<div class="wpoau-campaign__actions">
