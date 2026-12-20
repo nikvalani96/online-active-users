@@ -2,7 +2,7 @@
 Contributors: valani9099, alkesh7
 Tags: online users, active users, user tracking, user status, user activity
 Requires at least: 6.3
-Tested up to: 7.1.4
+Tested up to: 7.2
 Stable tag: 3.5.3
 Requires PHP: 8.0
 License: GPLv3 or later
