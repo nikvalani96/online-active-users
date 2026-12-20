@@ -14,5 +14,6 @@ phpcs.xml.dist
 phpstan.neon
 phpstan-bootstrap.php
 phpunit.xml.dist
+.phpunit.result.cache
 CONTRIBUTING.md
 README.md
